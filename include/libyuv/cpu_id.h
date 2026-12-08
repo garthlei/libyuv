@@ -38,6 +38,7 @@ static const int kCpuHasSVEF32MM = 0x8000;
 static const int kCpuHasRISCV = 0x4;
 static const int kCpuHasRVV = 0x100;
 static const int kCpuHasRVVZVFH = 0x200;
+static const int kCpuHasRVVZVZIP = 0x400;
 
 // These flags are only valid on x86 processors.
 static const int kCpuHasX86 = 0x8;

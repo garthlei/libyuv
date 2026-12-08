@@ -892,6 +892,12 @@ TEST_F(LibYUVRotateTest, TransposeWx4_32_Test) {
       (benchmark_iterations_ * benchmark_width_ * benchmark_height_ + 15) /
       (4 * 4);
   for (int i = 0; i < benchmark_iterations; ++i) {
+#if defined(HAS_TRANSPOSEWX4_32_RVVZVZIP)
+    if (TestCpuFlag(kCpuHasRVV) && TestCpuFlag(kCpuHasRVVZVZIP)) {
+      TransposeWx4_32_RVVZVZIP((const uint8_t*)src_pixels, height * 4,
+                              (uint8_t*)dst_pixels_opt, width * 4, width);
+    } else
+#endif
 #if defined(HAS_TRANSPOSEWX4_32_NEON)
     if (TestCpuFlag(kCpuHasNEON)) {
       TransposeWx4_32_NEON((const uint8_t*)src_pixels, height * 4,
@@ -939,6 +945,12 @@ TEST_F(LibYUVRotateTest, TransposeWx4_32_Opt) {
                     (uint8_t*)dst_pixels_c, width * 4, width);
 
   for (int i = 0; i < benchmark_iterations_; ++i) {
+#if defined(HAS_TRANSPOSEWX4_32_RVVZVZIP)
+    if (TestCpuFlag(kCpuHasRVV) && TestCpuFlag(kCpuHasRVVZVZIP)) {
+      TransposeWx4_32_RVVZVZIP((const uint8_t*)src_pixels, height * 4,
+                              (uint8_t*)dst_pixels_opt, width * 4, width);
+    } else
+#endif
 #if defined(HAS_TRANSPOSEWX4_32_NEON)
     if (TestCpuFlag(kCpuHasNEON)) {
       TransposeWx4_32_NEON((const uint8_t*)src_pixels, height * 4,
@@ -983,6 +995,12 @@ TEST_F(LibYUVRotateTest, TransposeWx4_32_Any) {
     memset(dst_pixels_opt, 2, width * height * 4);
 
     TransposeWx4_32_C(src_pixels, height * 4, dst_pixels_c, width * 4, width);
+#if defined(HAS_TRANSPOSEWX4_32_RVVZVZIP)
+    if (TestCpuFlag(kCpuHasRVV) && TestCpuFlag(kCpuHasRVVZVZIP)) {
+      TransposeWx4_32_RVVZVZIP((const uint8_t*)src_pixels, height * 4,
+                              (uint8_t*)dst_pixels_opt, width * 4, width);
+    } else
+#endif
 #if defined(HAS_TRANSPOSEWX4_32_AVX2)
     if (TestCpuFlag(kCpuHasAVX2)) {
       if ((width & 7) == 0) {

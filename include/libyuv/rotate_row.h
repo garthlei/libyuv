@@ -161,6 +161,11 @@ extern "C" {
 #define HAS_TRANSPOSEWXH_16_RVV
 #define HAS_TRANSPOSEWX4_32_RVV
 #define HAS_TRANSPOSEWXH_32_RVV
+#if defined(__riscv_zvzip) && \
+    __riscv_v_elen >= 64 && __riscv_v_min_vlen >= 128
+#define HAS_TRANSPOSEWX4_32_RVVZVZIP
+#define HAS_TRANSPOSEWXH_32_RVVZVZIP
+#endif
 #define HAS_TRANSPOSERGBWXH_RVV
 #endif
 
@@ -700,6 +705,11 @@ void TransposeWx4_32_RVV(const uint8_t* src,
                          uint8_t* dst,
                          int dst_stride,
                          int width);
+void TransposeWx4_32_RVVZVZIP(const uint8_t* src,
+                              int src_stride,
+                              uint8_t* dst,
+                              int dst_stride,
+                              int width);
 
 void TransposeWxH_32_RVV(const uint8_t* src,
                          int src_stride,
@@ -707,6 +717,12 @@ void TransposeWxH_32_RVV(const uint8_t* src,
                          int dst_stride,
                          int width,
                          int height);
+void TransposeWxH_32_RVVZVZIP(const uint8_t* src,
+                              int src_stride,
+                              uint8_t* dst,
+                              int dst_stride,
+                              int width,
+                              int height);
 void TransposeWxH_32_HVX(const uint8_t* src,
                          int src_stride,
                          uint8_t* dst,

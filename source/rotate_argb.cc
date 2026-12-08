@@ -115,6 +115,11 @@ static int ARGBTranspose(const uint8_t* src_argb,
     TransposeWxH_32 = TransposeWxH_32_RVV;
   }
 #endif
+#if defined(HAS_TRANSPOSEWXH_32_RVVZVZIP)
+  if (TestCpuFlag(kCpuHasRVV) && TestCpuFlag(kCpuHasRVVZVZIP)) {
+    TransposeWxH_32 = TransposeWxH_32_RVVZVZIP;
+  }
+#endif
 #if defined(HAS_TRANSPOSEWXH_32_HVX)
   if (TestCpuFlag(kCpuHasHVX)) {
     TransposeWxH_32 = TransposeWxH_32_HVX;

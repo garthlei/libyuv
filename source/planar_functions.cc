@@ -2196,6 +2196,11 @@ static void SplitARGBPlaneAlpha(const uint8_t* src_argb,
     SplitARGBRow = SplitARGBRow_RVV;
   }
 #endif
+#if defined(HAS_SPLITARGBROW_RVVZVZIP)
+  if (TestCpuFlag(kCpuHasRVV) && TestCpuFlag(kCpuHasRVVZVZIP)) {
+    SplitARGBRow = SplitARGBRow_RVVZVZIP;
+  }
+#endif
 #if defined(HAS_SPLITARGBROW_LSX)
   if (TestCpuFlag(kCpuHasLSX)) {
     SplitARGBRow = SplitARGBRow_Any_LSX;
@@ -2450,6 +2455,11 @@ static void MergeARGBPlaneAlpha(const uint8_t* src_r,
 #if defined(HAS_MERGEARGBROW_RVV)
   if (TestCpuFlag(kCpuHasRVV)) {
     MergeARGBRow = MergeARGBRow_RVV;
+  }
+#endif
+#if defined(HAS_MERGEARGBROW_RVVZVZIP)
+  if (TestCpuFlag(kCpuHasRVV) && TestCpuFlag(kCpuHasRVVZVZIP)) {
+    MergeARGBRow = MergeARGBRow_RVVZVZIP;
   }
 #endif
 #if defined(HAS_MERGEARGBROW_LSX)

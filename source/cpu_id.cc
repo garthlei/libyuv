@@ -399,6 +399,9 @@ LIBYUV_API SAFEBUFFERS int RiscvCpuCaps(const char* cpuinfo_name) {
             if (!strcmp(ext, "zvfh")) {
               flag |= kCpuHasRVVZVFH;
             }
+            if (!strcmp(ext, "zvzip")) {
+              flag |= kCpuHasRVVZVZIP;
+            }
             ext = next;
           }
         }

@@ -2504,6 +2504,95 @@ void MergeARGBRow_RVV(const uint8_t* src_r,
 }
 #endif
 
+#ifdef HAS_SPLITARGBROW_RVVZVZIP
+void SplitARGBRow_RVVZVZIP(const uint8_t* src_argb,
+                           uint8_t* dst_r,
+                           uint8_t* dst_g,
+                           uint8_t* dst_b,
+                           uint8_t* dst_a,
+                           int width) {
+  if (width <= 0) {
+    return;
+  }
+  size_t vl, twice_vl, bytes;
+  asm volatile(
+      "1:                                        \n"
+      "vsetvli   %[vl], %[w], e8, m1, ta, ma     \n"
+      "slli      %[twice_vl], %[vl], 1           \n"
+      "slli      %[bytes], %[vl], 2              \n"
+      "vsetvli   zero, %[bytes], e8, m4, ta, ma  \n"
+      "vle8.v    v8, (%[src_argb])               \n"  // B G R A ...
+      "vsetvli   zero, %[twice_vl], e8, m2, ta, ma\n"
+      "vunzipe.v v16, v8                         \n"  // B R ...
+      "vunzipo.v v20, v8                         \n"  // G A ...
+      "vsetvli   zero, %[vl], e8, m1, ta, ma     \n"
+      "vunzipe.v v1, v16                         \n"  // B
+      "vunzipo.v v3, v16                         \n"  // R
+      "vunzipe.v v2, v20                         \n"  // G
+      "vunzipo.v v4, v20                         \n"  // A
+      "vse8.v    v3, (%[dst_r])                  \n"
+      "vse8.v    v2, (%[dst_g])                  \n"
+      "vse8.v    v1, (%[dst_b])                  \n"
+      "vse8.v    v4, (%[dst_a])                  \n"
+      "add       %[src_argb], %[src_argb], %[bytes]\n"
+      "add       %[dst_r], %[dst_r], %[vl]       \n"
+      "add       %[dst_g], %[dst_g], %[vl]       \n"
+      "add       %[dst_b], %[dst_b], %[vl]       \n"
+      "add       %[dst_a], %[dst_a], %[vl]       \n"
+      "sub       %[w], %[w], %[vl]               \n"
+      "bgtz      %[w], 1b                        \n"
+      : [src_argb] "+&r"(src_argb), [dst_r] "+&r"(dst_r),
+        [dst_g] "+&r"(dst_g), [dst_b] "+&r"(dst_b), [dst_a] "+&r"(dst_a),
+        [w] "+&r"(width), [vl] "=&r"(vl), [twice_vl] "=&r"(twice_vl),
+        [bytes] "=&r"(bytes)
+      :
+      : RVV_VL_CLOBBER "memory", "v1", "v2", "v3", "v4", "v8", "v9", "v10",
+        "v11", "v16", "v17", "v20", "v21");
+}
+#endif
+
+#ifdef HAS_MERGEARGBROW_RVVZVZIP
+void MergeARGBRow_RVVZVZIP(const uint8_t* src_r,
+                           const uint8_t* src_g,
+                           const uint8_t* src_b,
+                           const uint8_t* src_a,
+                           uint8_t* dst_argb,
+                           int width) {
+  if (width <= 0) {
+    return;
+  }
+  size_t vl, twice_vl, bytes;
+  asm volatile(
+      "1:                                        \n"
+      "vsetvli   %[vl], %[w], e8, m1, ta, ma     \n"
+      "vle8.v    v1, (%[src_b])                  \n"
+      "vle8.v    v2, (%[src_g])                  \n"
+      "vle8.v    v3, (%[src_r])                  \n"
+      "vle8.v    v4, (%[src_a])                  \n"
+      "slli      %[twice_vl], %[vl], 1           \n"
+      "vsetvli   zero, %[twice_vl], e8, m2, ta, ma\n"
+      "vzip.vv   v8, v1, v3                      \n"  // B R ...
+      "vzip.vv   v12, v2, v4                     \n"  // G A ...
+      "slli      %[bytes], %[vl], 2              \n"
+      "vsetvli   zero, %[bytes], e8, m4, ta, ma  \n"
+      "vzip.vv   v16, v8, v12                    \n"  // B G R A ...
+      "vse8.v    v16, (%[dst_argb])              \n"
+      "add       %[src_r], %[src_r], %[vl]       \n"
+      "add       %[src_g], %[src_g], %[vl]       \n"
+      "add       %[src_b], %[src_b], %[vl]       \n"
+      "add       %[src_a], %[src_a], %[vl]       \n"
+      "add       %[dst_argb], %[dst_argb], %[bytes]\n"
+      "sub       %[w], %[w], %[vl]               \n"
+      "bgtz      %[w], 1b                        \n"
+      : [src_r] "+&r"(src_r), [src_g] "+&r"(src_g), [src_b] "+&r"(src_b),
+        [src_a] "+&r"(src_a), [dst_argb] "+&r"(dst_argb), [w] "+&r"(width),
+        [vl] "=&r"(vl), [twice_vl] "=&r"(twice_vl), [bytes] "=&r"(bytes)
+      :
+      : RVV_VL_CLOBBER "memory", "v1", "v2", "v3", "v4", "v8", "v9", "v12",
+        "v13", "v16", "v17", "v18", "v19");
+}
+#endif
+
 #ifdef HAS_SPLITXRGBROW_RVV
 void SplitXRGBRow_RVV(const uint8_t* src_argb,
                       uint8_t* dst_r,

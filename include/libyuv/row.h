@@ -1584,6 +1584,10 @@ extern "C" {
 #define HAS_MERGEXR64ROW_RVV
 #define HAS_MERGEXRGB16TO8ROW_RVV
 #define HAS_MERGEARGBROW_RVV
+#if defined(__riscv_zvzip)
+#define HAS_MERGEARGBROW_RVVZVZIP
+#define HAS_SPLITARGBROW_RVVZVZIP
+#endif
 #define HAS_MERGERGBROW_RVV
 #define HAS_MERGEUVROW_RVV
 #define HAS_MERGEXRGBROW_RVV
@@ -4568,6 +4572,12 @@ void MergeARGBRow_RVV(const uint8_t* src_r,
                       const uint8_t* src_a,
                       uint8_t* dst_argb,
                       int width);
+void MergeARGBRow_RVVZVZIP(const uint8_t* src_r,
+                           const uint8_t* src_g,
+                           const uint8_t* src_b,
+                           const uint8_t* src_a,
+                           uint8_t* dst_argb,
+                           int width);
 void MergeARGBRow_LSX(const uint8_t* src_r,
                       const uint8_t* src_g,
                       const uint8_t* src_b,
@@ -4652,6 +4662,12 @@ void SplitARGBRow_RVV(const uint8_t* src_rgba,
                       uint8_t* dst_b,
                       uint8_t* dst_a,
                       int width);
+void SplitARGBRow_RVVZVZIP(const uint8_t* src_rgba,
+                           uint8_t* dst_r,
+                           uint8_t* dst_g,
+                           uint8_t* dst_b,
+                           uint8_t* dst_a,
+                           int width);
 void SplitARGBRow_LSX(const uint8_t* src_argb,
                       uint8_t* dst_r,
                       uint8_t* dst_g,

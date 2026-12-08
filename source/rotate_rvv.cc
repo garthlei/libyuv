@@ -377,6 +377,88 @@ void TransposeWxH_32_RVV(const uint8_t* src,
 }
 #endif  // HAS_TRANSPOSEWXH_32_RVV
 
+#ifdef HAS_TRANSPOSEWX4_32_RVVZVZIP
+void TransposeWx4_32_RVVZVZIP(const uint8_t* src,
+                              int src_stride,
+                              uint8_t* dst,
+                              int dst_stride,
+                              int width) {
+  if (width <= 0) {
+    return;
+  }
+  if (((uintptr_t)src | (uintptr_t)src_stride) & 3) {
+    TransposeWxH_32_C(src, src_stride, dst, dst_stride, 4, width);
+    return;
+  }
+  while (width >= 4) {
+    const uint8_t* src1 = src + (ptrdiff_t)src_stride;
+    const uint8_t* src2 = src1 + (ptrdiff_t)src_stride;
+    const uint8_t* src3 = src2 + (ptrdiff_t)src_stride;
+    uint8_t* dst1 = dst + (ptrdiff_t)dst_stride;
+    uint8_t* dst2 = dst1 + (ptrdiff_t)dst_stride;
+    uint8_t* dst3 = dst2 + (ptrdiff_t)dst_stride;
+    asm volatile(
+        "vsetivli zero, 4, e32, m1, ta, ma    \n"
+        "vle32.v  v1, (%[src0])               \n"  // a b c d
+        "vle32.v  v2, (%[src1])               \n"  // e f g h
+        "vle32.v  v3, (%[src2])               \n"  // i j k l
+        "vle32.v  v4, (%[src3])               \n"  // m n o p
+        "vpaire.vv v5, v1, v2                 \n"  // a e c g
+        "vpairo.vv v6, v1, v2                 \n"  // b f d h
+        "vpaire.vv v7, v3, v4                 \n"  // i m k o
+        "vpairo.vv v8, v3, v4                 \n"  // j n l p
+        "vsetivli zero, 2, e64, m1, ta, ma    \n"
+        "vpaire.vv v1, v5, v7                 \n"  // (a e) (i m)
+        "vpaire.vv v2, v6, v8                 \n"  // (b f) (j n)
+        "vpairo.vv v3, v5, v7                 \n"  // (c g) (k o)
+        "vpairo.vv v4, v6, v8                 \n"  // (d h) (l p)
+        "vsetivli zero, 16, e8, m1, ta, ma    \n"
+        "vse8.v   v1, (%[dst0])               \n"
+        "vse8.v   v2, (%[dst1])               \n"
+        "vse8.v   v3, (%[dst2])               \n"
+        "vse8.v   v4, (%[dst3])               \n"
+        :
+        : [src0] "r"(src), [src1] "r"(src1), [src2] "r"(src2),
+          [src3] "r"(src3), [dst0] "r"(dst), [dst1] "r"(dst1),
+          [dst2] "r"(dst2), [dst3] "r"(dst3)
+        : RVV_VL_CLOBBER "vtype", "memory", "v1", "v2", "v3", "v4", "v5",
+          "v6", "v7", "v8");
+    src += 4 * (ptrdiff_t)src_stride;
+    dst += 16;
+    width -= 4;
+  }
+  if (width > 0) {
+    TransposeWxH_32_C(src, src_stride, dst, dst_stride, 4, width);
+  }
+}
+#endif  // HAS_TRANSPOSEWX4_32_RVVZVZIP
+
+#ifdef HAS_TRANSPOSEWXH_32_RVVZVZIP
+void TransposeWxH_32_RVVZVZIP(const uint8_t* src,
+                              int src_stride,
+                              uint8_t* dst,
+                              int dst_stride,
+                              int width,
+                              int height) {
+  if (width <= 0 || height <= 0) {
+    return;
+  }
+  if (((uintptr_t)src | (uintptr_t)src_stride) & 3) {
+    TransposeWxH_32_C(src, src_stride, dst, dst_stride, width, height);
+    return;
+  }
+  while (width >= 4) {
+    TransposeWx4_32_RVVZVZIP(src, src_stride, dst, dst_stride, height);
+    src += 16;
+    dst += 4 * (ptrdiff_t)dst_stride;
+    width -= 4;
+  }
+  if (width > 0) {
+    TransposeWxH_32_C(src, src_stride, dst, dst_stride, width, height);
+  }
+}
+#endif  // HAS_TRANSPOSEWXH_32_RVVZVZIP
+
 #ifdef HAS_TRANSPOSEWXH_16_RVV
 // Transpose width x height uint16 values using an L1-resident aligned tile:
 // unit-stride vle16.v row loads into a padded stack tile, bank-conflict-free
